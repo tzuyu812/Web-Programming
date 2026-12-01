@@ -10,8 +10,16 @@
   <header>
     <h1>日常文具店</h1>
     <span role="img" aria-label="購物車">🛒</span>
+    <span id="cart-count" role="status">購物車：0 件</span>
   </header>
   <ul id="product-list"></ul>
+
+  <section id="cart" aria-labelledby="cart-title">
+    <h2 id="cart-title">🛒 我的購物車</h2>
+    <p id="cart-empty">購物車目前是空的。</p>
+    <ul id="cart-list"></ul>
+    <p>總金額 <strong id="cart-total">NT$0</strong></p>
+  </section>
 
   <footer>
   

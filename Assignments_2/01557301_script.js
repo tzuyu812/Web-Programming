@@ -57,7 +57,33 @@ const products = [
 
 const cartItems = [];
 
+const cartCount = document.querySelector("#cart-count");
 const productList = document.querySelector("#product-list");
+const cartList = document.querySelector("#cart-list");
+const cartEmpty = document.querySelector("#cart-empty");
+const cartTotal = document.querySelector("#cart-total");
+
+// 購物車資料一更新，就用目前的內容重畫清單和金額。
+function renderCart() {
+  cartList.replaceChildren();
+  cartEmpty.hidden = cartItems.length > 0;
+
+  for (const entry of cartItems) {
+    const row = document.createElement("li");
+    const name = document.createElement("strong");
+    const subtotal = entry.price * entry.quantity;
+
+    name.textContent = entry.name;
+    row.append(name, `｜NT$${entry.price} × ${entry.quantity} ＝ NT$${subtotal}`);
+    cartList.append(row);
+  }
+
+  const totalQuantity = cartItems.reduce((total, entry) => total + entry.quantity, 0);
+  cartCount.textContent = `購物車：${totalQuantity} 件`;
+  cartTotal.textContent = `NT$${calculateTotal(cartItems)}`;
+}
+
+renderCart();
 
 for (const product of products) {
   const item = document.createElement("li");
@@ -67,7 +93,11 @@ for (const product of products) {
   const description = document.createElement("p");
   const features = document.createElement("p");
   const stockText = document.createElement("p");
+  const quantityText = document.createElement("span");
+  const decreaseButton = document.createElement("button");
+  const increaseButton = document.createElement("button");
   const addButton = document.createElement("button");
+  let quantity = 1;
 
   image.src = product.image;
   image.alt = product.name;
@@ -77,11 +107,74 @@ for (const product of products) {
   description.textContent = product.description;
   features.textContent = `商品特色：${product.features}`;
 
-  stockText.textContent = `庫存：${product.stock} 件`;
+  decreaseButton.type = "button";
+  decreaseButton.textContent = "−";
+  decreaseButton.setAttribute("aria-label", `減少${product.name}的數量`);
+  increaseButton.type = "button";
+  increaseButton.textContent = "＋";
+  increaseButton.setAttribute("aria-label", `增加${product.name}的數量`);
   addButton.type = "button";
-  addButton.textContent = "🛒 加入購物車";
+
+  // 先扣掉已經放進購物車的件數，再決定還能加幾件。
+  function updateQuantityControls() {
+    const inCart = cartItems.find((entry) => entry.id === product.id);
+    const available = product.stock - (inCart?.quantity ?? 0);
+
+    const soldOut = available === 0;
+
+    // 沒有可加的數量時，先收起數量選擇，免得畫面顯示 0 件。
+    quantity = soldOut ? 1 : Math.min(quantity, available);
+    quantityText.textContent = quantity;
+    quantityText.hidden = soldOut;
+    stockText.textContent = soldOut ? "已售完" : `可再加入：${available} 件`;
+    decreaseButton.hidden = soldOut;
+    increaseButton.hidden = soldOut;
+    decreaseButton.disabled = soldOut || quantity <= 1;
+    increaseButton.disabled = soldOut || quantity >= available;
+    addButton.disabled = soldOut;
+    addButton.textContent = soldOut ? "已售完" : "🛒 加入購物車";
+  }
+
+  decreaseButton.addEventListener("click", () => {
+    quantity -= 1;
+    updateQuantityControls();
+  });
+
+  increaseButton.addEventListener("click", () => {
+    quantity += 1;
+    updateQuantityControls();
+  });
+
+  addButton.addEventListener("click", () => {
+    const inCart = cartItems.find((entry) => entry.id === product.id);
+    const available = product.stock - (inCart?.quantity ?? 0);
+
+    // 真正加入前再確認一次，數量要在 1 到可加入的件數之間。
+    if (quantity < 1 || quantity > available) {
+      return;
+    }
+
+    // 同一個商品之前加過，就直接把數量加到原本那一筆。
+    if (inCart) {
+      inCart.quantity += quantity;
+    } else {
+      cartItems.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+      });
+    }
+
+    renderCart();
+    // 加入後把選擇器切回 1 件，讓下一次從 1 開始選。
+    quantity = 1;
+    updateQuantityControls();
+  });
+
+  updateQuantityControls();
 
   detail.append(summary, description, features);
-  item.append(image, detail, stockText, addButton);
+  item.append(image, detail, stockText, decreaseButton, quantityText, increaseButton, addButton);
   productList.append(item);
 }

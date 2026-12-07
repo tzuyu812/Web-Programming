@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>日常文具店</title>
+  <link rel="stylesheet" href="01557301_style.css">
   <script src="01557301_script.js" defer></script>
 </head>
 <body>
@@ -12,17 +13,23 @@
     <span role="img" aria-label="購物車">🛒</span>
     <span id="cart-count" role="status">購物車：0 件</span>
   </header>
-  <ul id="product-list"></ul>
+  <!-- 用同一個容器包住商品和購物車，之後方便排成兩欄。 -->
+  <main class="shop-layout">
+    <section aria-labelledby="products-title">
+      <h2 id="products-title">商品列表</h2>
+      <ul id="product-list"></ul>
+    </section>
 
-  <section id="cart" aria-labelledby="cart-title">
-    <h2 id="cart-title">🛒 我的購物車</h2>
-    <p id="cart-empty">購物車目前是空的。</p>
-    <ul id="cart-list"></ul>
-    <p>總金額 <strong id="cart-total">NT$0</strong></p>
-  </section>
+    <section id="cart" aria-labelledby="cart-title">
+      <h2 id="cart-title">🛒 我的購物車</h2>
+      <p id="cart-empty">購物車目前是空的。</p>
+      <ul id="cart-list"></ul>
+      <p>總金額 <strong id="cart-total">NT$0</strong></p>
+    </section>
+  </main>
 
   <footer>
-  
+    115-1網頁程式設計
   </footer>
 </body>
 

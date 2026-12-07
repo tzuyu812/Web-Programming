@@ -165,7 +165,17 @@ function renderCart() {
 
     name.textContent = entry.name;
     row.append(name, `｜NT$${entry.price} × ${entry.quantity} ＝ NT$${subtotal}`);
-    row.append(" ", decreaseButton, increaseButton, removeButton);
+    // 把減號、數量和加號包在一起，換行時就不會拆開。
+    const quantityControls = document.createElement("div");
+    const quantityText = document.createElement("span");
+    const actions = document.createElement("div");
+
+    quantityControls.className = "cart-quantity";
+    quantityText.textContent = entry.quantity;
+    actions.className = "cart-actions";
+    quantityControls.append(decreaseButton, quantityText, increaseButton);
+    actions.append(quantityControls, removeButton);
+    row.append(actions);
     cartList.append(row);
   }
 
@@ -191,6 +201,8 @@ for (const product of products) {
   const description = document.createElement("p");
   const features = document.createElement("p");
   const stockText = document.createElement("p");
+  const quantityControls = document.createElement("div");
+  quantityControls.className = "product-quantity";
   const quantityText = document.createElement("span");
   const decreaseButton = document.createElement("button");
   const increaseButton = document.createElement("button");
@@ -223,10 +235,8 @@ for (const product of products) {
     // 沒有可加的數量時，先收起數量選擇，免得畫面顯示 0 件。
     quantity = soldOut ? 1 : Math.min(quantity, available);
     quantityText.textContent = quantity;
-    quantityText.hidden = soldOut;
+    quantityControls.hidden = soldOut;
     stockText.textContent = soldOut ? "已售完" : `可再加入：${available} 件`;
-    decreaseButton.hidden = soldOut;
-    increaseButton.hidden = soldOut;
     decreaseButton.disabled = soldOut || quantity <= 1;
     increaseButton.disabled = soldOut || quantity >= available;
     addButton.disabled = soldOut;
@@ -273,6 +283,7 @@ for (const product of products) {
   updateQuantityControls();
 
   detail.append(summary, description, features);
-  item.append(image, detail, stockText, decreaseButton, quantityText, increaseButton, addButton);
+  quantityControls.append(decreaseButton, quantityText, increaseButton);
+  item.append(image, detail, stockText, quantityControls, addButton);
   productList.append(item);
 }

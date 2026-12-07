@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f4ed;
+  --card: #fffdf7;
+  --wood: #ded2be;
+  --ink: #26352c;
+  --sage: #4b6453;
+  font-family: system-ui, "Microsoft JhengHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 售完時，JS 收起來的數量按鈕要繼續藏著。 */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+body > header,
+.shop-layout {
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+body > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .5rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--wood);
+}
+
+h1 {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+h2 {
+  margin: 0 0 .75rem;
+  font-size: 1.25rem;
+}
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding-block: 1.5rem;
+}
+
+#product-list,
+#cart-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* 卡片有足夠寬度才排到旁邊，窄螢幕就往下排。 */
+#product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+#product-list > li,
+#cart {
+  min-width: 0;
+  padding: .9rem;
+  border: 1px solid var(--wood);
+  border-radius: .9rem;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+#product-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+#product-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: .55rem;
+  background: var(--paper);
+}
+
+#product-list details,
+#product-list > li > p {
+  width: 100%;
+  margin: 0;
+}
+
+#product-list summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* 數量按鈕放同一列，加入按鈕用剩下的空間推到底。 */
+.product-quantity {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+#product-list > li > button:last-child {
+  margin-top: auto;
+}
+
+body > footer {
+  padding: 1rem;
+  border-top: 1px solid var(--wood);
+  text-align: center;
+  color: var(--sage);
+}
+
+#cart-list > li {
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--wood);
+}
+
+.cart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
+.cart-quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.cart-quantity > span {
+  min-width: 2ch;
+  text-align: center;
+}
+
+#cart > p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  margin-bottom: 0;
+}
+
+#cart-total {
+  font-size: 1.3rem;
+  color: var(--sage);
+}
+
+button {
+  max-width: 100%;
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--sage);
+  border-radius: .5rem;
+  background: var(--sage);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:not(:disabled):hover {
+  background: #364d3e;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  border-color: var(--wood);
+  background: #eae4d9;
+  color: #56574e;
+  cursor: default;
+}
+
+/* 桌面空間夠，再把購物車移到商品右側。 */
+@media (min-width: 52rem) {
+  .shop-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  }
+}

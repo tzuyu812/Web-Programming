@@ -55,7 +55,63 @@ const products = [
   },
 ];
 
-const cartItems = [];
+const CART_STORAGE_KEY = "01557301_cart";
+
+function loadCart() {
+  let savedItems;
+
+  try {
+    savedItems = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
+  } catch {
+    // 讀不到或資料壞了，就先用空購物車。
+    return [];
+  }
+
+  if (!Array.isArray(savedItems)) {
+    return [];
+  }
+
+  const items = [];
+
+  for (const savedItem of savedItems) {
+    if (!savedItem || !Number.isInteger(savedItem.quantity) || savedItem.quantity < 1) {
+      continue;
+    }
+
+    const product = products.find((product) => product.id === savedItem.id);
+
+    if (!product || product.stock < 1 || items.some((item) => item.id === product.id)) {
+      continue;
+    }
+
+    // 價格從商品清單拿，數量超過庫存就改成庫存上限。
+    items.push({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: Math.min(savedItem.quantity, product.stock),
+    });
+  }
+
+  return items;
+}
+
+const cartItems = loadCart();
+
+function saveCart() {
+  // 只存商品 ID 跟件數，下次再查名稱和價格。
+  const itemsToSave = cartItems.map((item) => ({
+    id: item.id,
+    quantity: item.quantity,
+  }));
+
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(itemsToSave));
+  } catch (error) {
+    console.warn("購物車暫時無法儲存", error);
+  }
+}
+
 const updateProductControls = new Map();
 
 const cartCount = document.querySelector("#cart-count");
@@ -122,6 +178,7 @@ function renderCart() {
 function updateCartItem(productId) {
   updateProductControls.get(productId)();
   renderCart();
+  saveCart();
 }
 
 renderCart();
@@ -207,10 +264,9 @@ for (const product of products) {
       });
     }
 
-    renderCart();
-    // 加入後把選擇器切回 1 件，讓下一次從 1 開始選。
+    // 加完先切回 1 件，再更新畫面和存檔。
     quantity = 1;
-    updateQuantityControls();
+    updateCartItem(product.id);
   });
 
   updateProductControls.set(product.id, updateQuantityControls);

@@ -56,6 +56,7 @@ const products = [
 ];
 
 const cartItems = [];
+const updateProductControls = new Map();
 
 const cartCount = document.querySelector("#cart-count");
 const productList = document.querySelector("#product-list");
@@ -73,14 +74,54 @@ function renderCart() {
     const name = document.createElement("strong");
     const subtotal = entry.price * entry.quantity;
 
+    const product = products.find((product) => product.id === entry.id);
+    const decreaseButton = document.createElement("button");
+    const increaseButton = document.createElement("button");
+    const removeButton = document.createElement("button");
+
+    decreaseButton.type = "button";
+    decreaseButton.textContent = "−";
+    decreaseButton.setAttribute("aria-label", `減少購物車中${entry.name}的數量`);
+    decreaseButton.disabled = entry.quantity <= 1;
+    increaseButton.type = "button";
+    increaseButton.textContent = "＋";
+    increaseButton.setAttribute("aria-label", `增加購物車中${entry.name}的數量`);
+    increaseButton.disabled = entry.quantity >= product.stock;
+    removeButton.type = "button";
+    removeButton.textContent = "移除";
+    removeButton.setAttribute("aria-label", `從購物車移除${entry.name}`);
+
+    // 最少留 1 件，要刪掉整筆就用「移除」。
+    decreaseButton.addEventListener("click", () => {
+      entry.quantity -= 1;
+      updateCartItem(entry.id);
+    });
+
+    increaseButton.addEventListener("click", () => {
+      entry.quantity += 1;
+      updateCartItem(entry.id);
+    });
+
+    removeButton.addEventListener("click", () => {
+      cartItems.splice(cartItems.indexOf(entry), 1);
+      updateCartItem(entry.id);
+    });
+
     name.textContent = entry.name;
     row.append(name, `｜NT$${entry.price} × ${entry.quantity} ＝ NT$${subtotal}`);
+    row.append(" ", decreaseButton, increaseButton, removeButton);
     cartList.append(row);
   }
 
   const totalQuantity = cartItems.reduce((total, entry) => total + entry.quantity, 0);
   cartCount.textContent = `購物車：${totalQuantity} 件`;
   cartTotal.textContent = `NT$${calculateTotal(cartItems)}`;
+}
+
+// 購物車改了幾件，商品列表的可加入件數也要跟著更新。
+function updateCartItem(productId) {
+  updateProductControls.get(productId)();
+  renderCart();
 }
 
 renderCart();
@@ -172,6 +213,7 @@ for (const product of products) {
     updateQuantityControls();
   });
 
+  updateProductControls.set(product.id, updateQuantityControls);
   updateQuantityControls();
 
   detail.append(summary, description, features);
